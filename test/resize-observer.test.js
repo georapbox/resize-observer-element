@@ -5,6 +5,11 @@ import { ResizeObserverElement } from '../src/resize-observer.js';
 ResizeObserverElement.defineCustomElement();
 
 describe('<resize-observer>', () => {
+  afterEach(() => {
+    fixtureCleanup();
+    sinon.restore();
+  });
+
   it('passes accessibility test', async () => {
     const el = await fixture(html`<resize-observer></resize-observer>`);
     await expect(el).to.be.accessible();
@@ -55,10 +60,6 @@ describe('<resize-observer>', () => {
     el.addEventListener('resize-observer:resize', handler);
     document.querySelector('.container').style.width = '100px';
     await aTimeout(200);
-    expect(handler).to.not.have.been.calledOnce;
-  });
-
-  afterEach(() => {
-    fixtureCleanup();
+    sinon.assert.notCalled(handler);
   });
 });
