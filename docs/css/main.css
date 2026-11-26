@@ -1,15 +1,3 @@
-:root {
-  --body-max-width: 1024px;
-  --grip-dimension: 25px;
-  --card-bg-color: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --card-bg-color: #283647;
-  }
-}
-
 *,
 *::before,
 *::after {
@@ -27,50 +15,6 @@
 
 .component-description p {
   margin: 0 0 0.5rem 0;
-}
-
-.resizable {
-  position: relative;
-  max-width: 100%;
-  margin-bottom: 16px;
-  padding: 20px calc(20px + var(--grip-dimension)) calc(20px + var(--grip-dimension)) 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  touch-action: none;
-}
-
-.resizable::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: var(--grip-dimension);
-  height: 100%;
-  background-color: var(--border);
-  background-image: url(../assets/grip-vertical.svg);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 20px;
-}
-
-.resizable::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: var(--grip-dimension);
-  background-color: var(--border);
-  background-image: url(../assets/grip-horizontal.svg);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 22px;
-}
-
-.resizable--loading::after,
-.resizable--loading::before {
-  visibility: hidden;
 }
 
 resize-observer .container {

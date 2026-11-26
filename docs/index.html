@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>&lt;resize-observer&gt;</title>
-  <meta name="description" content="A custom element that offers a declarative interface to the ResizeObserver API.">
+  <meta name="description" content="A custom element that provides a declarative interface to the ResizeObserver API.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="stylesheet" href="lib/highlight/highlight-github.css">
@@ -13,33 +13,31 @@
   <link rel="stylesheet" href="css/main.css">
   <script type="module" src="js/main.js"></script>
   <script src="lib/highlight/highlight.min.js" defer></script>
+  <script>document.addEventListener('DOMContentLoaded', () => window.hljs.highlightAll());</script>
 </head>
 <body>
   <noscript>
-    <div class="noscript-banner">
-      This page requires JavaScript to work properly.
-      Please enable JavaScript in your browser settings.
-    </div>
+    <div class="noscript-banner">This demo requires JavaScript to work.</div>
   </noscript>
 
   <h1>&lt;resize-observer&gt;</h1>
 
   <div class="component-description">
-    <p>A custom element that offers a declarative interface to the <a href="https://developer.mozilla.org/docs/Web/API/ResizeObserver" target="_blank" rel="noreferrer noopener">ResizeObserver API</a>.</p>
+    <p>A custom element that provides a declarative interface to the <a href="https://developer.mozilla.org/docs/Web/API/ResizeObserver" target="_blank" rel="noreferrer noopener">ResizeObserver API</a>.</p>
     <p><a href="https://github.com/georapbox/resize-observer-element" target="_blank" rel="noreferrer noopener">Source code & documentation</a></p>
   </div>
 
   <h2>Demo</h2>
 
-  <div id="resizeElement" class="resizable resizable--loading">
-    <resize-observer>
-      <div class="container">
-        Resize this box and check the browser's console for emitted events.
-        <code class="width"></code>
-        <code class="height"></code>
-      </div>
-    </resize-observer>
-  </div>
+  <resize-observer>
+    <div class="container">
+      Resize this box and check the browser's console for dispatched events.
+      <code class="width"></code>
+      <code class="height"></code>
+    </div>
+  </resize-observer>
+
+  <br>
 
   <button type="button" id="toggleObserver" style="margin: 0;">
     Disable observer
@@ -56,8 +54,8 @@
 &lt;script&gt;
   const el = document.querySelector('resize-observer');
 
-  el.addEventListener('resize-observer:resize', evt => {
-    console.log('resize-observer:resize ->', evt.detail);
+  el.addEventListener('resize-observer-change', evt => {
+    console.log('resize-observer-change', evt.detail.entries);
   });
 &lt;/script&gt;</code></pre>
   </details>
