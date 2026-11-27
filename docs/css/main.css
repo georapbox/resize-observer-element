@@ -1,3 +1,15 @@
+:root {
+  --color-observing: #15803d;
+  --color-paused: #a16207;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-observing: #4ade80;
+    --color-paused: #facc15;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -17,17 +29,126 @@
   margin: 0 0 0.5rem 0;
 }
 
-resize-observer .container {
+browser-window {
+  --bw-background: var(--background-alt);
+  display: block;
+}
+
+browser-window::part(base) {
+  border-radius: var(--border-radius);
+}
+
+browser-window::part(title) {
+  border-radius: var(--border-radius);
+}
+
+.console-notice {
+  padding: 0.5rem 1rem;
+  margin: 1.5rem 0;
+  border-left: 3px solid var(--links);
+}
+
+.resize-demo {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+
+.resize-demo-header {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 8px;
-  min-height: 150px;
-  border: 2px dashed var(--border);
-  border-radius: calc(var(--border-radius) / 2);
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+}
+
+.observer-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-observing);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+.observer-status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.observer-status[data-paused] {
+  color: var(--color-paused);
+}
+
+.resize-preview {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  background: var(--background);
+}
+
+.resizable {
+  display: grid;
+  place-items: center;
+  width: 280px;
+  height: 150px;
+  max-width: 100%;
+  outline: 2px dashed var(--border);
+  outline-offset: -2px;
+  border-radius: var(--border-radius);
+  background-color: var(--background-alt);
   text-align: center;
-  line-height: 1.5;
+  overflow: hidden;
+}
+
+.resize-output {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
   font-size: 0.9rem;
-  height: 100%;
+}
+
+.resize-output code {
+  font-variant-numeric: tabular-nums;
+}
+
+.resize-controls {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.resize-control {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.resize-control input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.resize-control output {
+  text-align: right;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.resize-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.resize-actions button {
+  margin: 0;
 }

@@ -27,36 +27,91 @@
     <p><a href="https://github.com/georapbox/resize-observer-element" target="_blank" rel="noreferrer noopener">Source code & documentation</a></p>
   </div>
 
-  <h2>Demo</h2>
+  <h2>Observe element dimensions</h2>
 
-  <resize-observer>
-    <div class="container">
-      Resize this box and check the browser's console for dispatched events.
-      <code class="width"></code>
-      <code class="height"></code>
+  <p>
+    Use the sliders to change the width and height of the observed element.
+    Pause and resume observation to see how resize notifications are affected.
+  </p>
+
+  <p class="console-notice">
+    Open the browser's console to inspect the emitted resize events.
+  </p>
+
+  <div class="resize-demo">
+    <div class="resize-demo-header">
+      <span>Observed element</span>
+
+      <span id="observerStatus" class="observer-status">
+        Observing
+      </span>
     </div>
-  </resize-observer>
 
-  <br>
+    <div class="resize-preview">
+      <resize-observer id="resizeObserver">
+        <div id="resizeElement" class="resizable">
+          Resize me
+        </div>
+      </resize-observer>
 
-  <button type="button" id="toggleObserver" style="margin: 0;">
-    Disable observer
-  </button>
+      <div class="resize-output">
+        <span>
+          Width: <code id="resizeWidth">—</code>
+        </span>
 
-  <details open>
-      <summary>Source code</summary>
-<pre><code>&lt;resize-observer&gt;
-  &lt;p&gt;Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas magni assumenda facilis praesentium?&lt;/p&gt;
-  &lt;p&gt;Distinctio ad laboriosam, maxime, asperiores odio doloribus nisi numquam quibusdam molestias repellendus, earum ipsam pariatur ipsum natus?&lt;/p&gt;
-  &lt;p&gt;Ut nemo molestiae aspernatur consectetur impedit, culpa cumque qui numquam itaque recusandae sunt aut repellat dolore autem libero vel praesentium consequatur?&lt;/p&gt;
+        <span>
+          Height: <code id="resizeHeight">—</code>
+        </span>
+      </div>
+    </div>
+
+    <div class="resize-controls">
+      <div class="resize-control">
+        <label for="widthRange">Width</label>
+        <input type="range" id="widthRange" min="160" max="440" value="280" autocomplete="off">
+        <output id="widthValue" for="widthRange">280px</output>
+      </div>
+
+      <div class="resize-control">
+        <label for="heightRange">Height</label>
+        <input type="range" id="heightRange" min="100" max="300" value="150" autocomplete="off">
+        <output id="heightValue" for="heightRange">150px</output>
+      </div>
+    </div>
+
+    <div class="resize-actions">
+      <button type="button" id="toggleObserver">Pause observer</button>
+      <button type="button" id="resetSize">Reset size</button>
+    </div>
+  </div>
+
+  <details>
+    <summary>Code sample</summary>
+<pre><code class="language-html">&lt;resize-observer&gt;
+  &lt;div style="width: 280px; height: 150px;"&gt;
+    Resize me
+  &lt;/div&gt;
 &lt;/resize-observer&gt;
 
 &lt;script&gt;
   const el = document.querySelector('resize-observer');
 
-  el.addEventListener('resize-observer-change', evt => {
-    console.log('resize-observer-change', evt.detail.entries);
+  el.addEventListener('resize-observer-change', evt =&gt; {
+    for (const entry of evt.detail.entries) {
+      const { width, height } = entry.contentRect;
+
+      console.log({ width, height });
+    }
   });
+
+  // Change the dimensions of the observed element.
+  el.firstElementChild.style.width = '320px';
+
+  // Pause observation.
+  el.paused = true;
+
+  // Resume observation.
+  el.paused = false;
 &lt;/script&gt;</code></pre>
   </details>
 
