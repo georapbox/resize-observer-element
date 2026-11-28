@@ -2,8 +2,8 @@
 [![npm license](https://img.shields.io/npm/l/@georapbox/resize-observer-element.svg)](https://www.npmjs.com/package/@georapbox/resize-observer-element)
 
 [demo]: https://georapbox.github.io/resize-observer-element/
-[license]: https://github.com/georapbox/resize-observer-element/blob/main/LICENSE
-[changelog]: https://github.com/georapbox/resize-observer-element/blob/main/CHANGELOG.md
+[license]: ./LICENSE
+[changelog]: ./CHANGELOG.md
 
 # &lt;resize-observer&gt;
 
@@ -11,30 +11,53 @@ A custom element that offers a declarative interface to the [ResizeObserver API]
 
 [API documentation](#api) &bull; [Demo][demo]
 
-## Install
+## Installation
 
 ```sh
-$ npm install --save @georapbox/resize-observer-element
+npm install @georapbox/resize-observer-element
+```
+
+## Registration
+
+The package exports the element class without registering it by default.
+
+### Manual registration
+
+```js
+import { ResizeObserverElement } from '@georapbox/resize-observer-element';
+
+ResizeObserverElement.define();
+```
+
+The element is registered only if its tag name is not already defined in the specified registry.
+
+#### Registration options
+
+The static `define()` method accepts an optional configuration object:
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `prefix` | string | `""` | Prefix to prepend to the default tag name. |
+| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the element. |
+
+Alternatively, to register the element with a custom tag name prefix:
+
+```js
+ResizeObserverElement.define({ prefix: 'my' });
+// Registers <my-resize-observer>
+```
+
+### Automatic registration
+
+Import the `/define` entry point to automatically register the element with its default tag name.
+
+```js
+import '@georapbox/resize-observer-element/define';
 ```
 
 ## Usage
 
-### Script
-
-```js
-import { ResizeObserverElement } from './node_modules/@georapbox/resize-observer-element/dist/resize-observer.js';
-
-// Manually define the element.
-ResizeObserverElement.defineCustomElement();
-```
-
-Alternatively, you can import the automatically defined custom element.
-
-```js
-import './node_modules/@georapbox/resize-observer-element/dist/resize-observer-defined.js';
-```
-
-### Markup
+Once registered, use the custom element in your HTML:
 
 ```html
 <resize-observer>
@@ -46,28 +69,29 @@ import './node_modules/@georapbox/resize-observer-element/dist/resize-observer-d
 
 ## API
 
-### Properties
-| Name | Reflects | Type | Default | Description |
-| ---- | -------- | ---- | ------- | ----------- |
-| `disabled` | ✓ | Boolean | `false` | Defines if the resize observer is disabled or not. |
+### Properties and attributes
+
+| Name | Attribute | Type | Default | Reflects | Description |
+| ---- | --------- | ---- | ------- | -------- | ----------- |
+| `paused` | `paused` | boolean | `false` | Yes | Pauses observation when enabled. Removing the attribute or setting the property to false resumes observation. |
 
 ### Slots
 
 | Name | Description |
 | ---- | ----------- |
-| (default) | The default slot where the elements to observe are placed. |
+| (default) | The elements to observe for size changes. |
 
 ### Methods
 
 | Name | Type | Description | Arguments |
 | ---- | ---- | ----------- | --------- |
-| `defineCustomElement` | Static | Defines/registers the custom element with the name provided. If no name is provided, the default name is used. The method checks if the element is already defined, hence will skip trying to redefine it. | `elementName='resize-observer'` |
+| `define` | Static | Registers the custom element in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
 
 ### Events
 
-| Name | Description | Event Detail |
-| ---- | ----------- | ------------ |
-| `resize-observer:resize` | Emitted when the element is resized. | `{ entries: ResizeObserverEntry[]` |
+| Name | Type | Description | Event Detail |
+| ---- | ---- | ----------- | ------------ |
+| `resize-observer-change` | CustomEvent | Dispatched when the `ResizeObserver` reports resize observations. | `{ entries: ResizeObserverEntry[] }` |
 
 ## Changelog
 
@@ -77,7 +101,7 @@ For API updates and breaking changes, check the [CHANGELOG][changelog].
 
 ### Prerequisites
 
-The project requires `Node.js` and `npm` to be installed on your environment. Preferrably, use [nvm](https://github.com/nvm-sh/nvm) Node Version Manager and use the version of Node.js specified in the `.nvmrc` file by running `nvm use`.
+The project requires `Node.js` and `npm` to be installed in your environment. Preferably, use [nvm](https://github.com/nvm-sh/nvm) Node Version Manager and use the version of Node.js specified in the `.nvmrc` file by running `nvm use`.
 
 ### Install dependencies
 
@@ -105,7 +129,13 @@ npm run lint
 
 ### Testing
 
-Run the tests by running any of the following commands.
+The tests use Playwright to run in real browsers. Install the required browser binaries if they are not already installed:
+
+```sh
+npx playwright install
+```
+
+Run the tests using any of the following commands:
 
 ```sh
 npm test
@@ -118,6 +148,30 @@ Create a production build by running the following command.
 
 ```sh
 npm run build
+```
+
+### Git hooks
+
+This repository includes a pre-commit hook that runs linting and formatting checks before each commit.
+
+To enable the hook, run the following command from the repository root:
+
+```sh
+git config --local core.hooksPath .githooks
+```
+
+This configuration only needs to be applied once per clone and does not affect other repositories.
+
+To verify that the hook is enabled, run:
+
+```sh
+git config --local --get core.hooksPath
+```
+
+To disable the hook, run:
+
+```sh
+git config --local --unset core.hooksPath
 ```
 
 ## License

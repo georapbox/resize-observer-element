@@ -1,5 +1,5 @@
 import { ResizeObserverElement } from './resize-observer.js';
 
-ResizeObserverElement.defineCustomElement();
+ResizeObserverElement.define();
 
 export { ResizeObserverElement };

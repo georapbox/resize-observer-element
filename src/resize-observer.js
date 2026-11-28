@@ -1,13 +1,11 @@
 // @ts-check
 
-/**
- * Represents a value that may be of type T, or null.
- *
- * @template T
- * @typedef {T | null} Nullable
- */
+const styles = /* css */ `
+  :host {
+    display: contents;
+  }
+`;
 
-const styles = /* css */ `:host { display: contents; }`;
 const template = document.createElement('template');
 
 template.innerHTML = /* html */ `
@@ -16,77 +14,85 @@ template.innerHTML = /* html */ `
 `;
 
 /**
- * @summary A custom element that offers a declarative interface to the ResizeObserver API.
- * @documentation https://github.com/georapbox/resize-observer-element#readme
+ * A custom element that provides a declarative interface to the ResizeObserver API.
  *
- * @tagname resize-observer - This is the default tag name, unless overridden by the `defineCustomElement` method.
+ * @documentation https://github.com/georapbox/resize-observer-element
  *
- * @property {boolean} disabled - Whether the resize observer is disabled.
+ * @tagname resize-observer
+ * @extends HTMLElement
  *
- * @attribute {boolean} disabled - Reflects the disabled property.
+ * @slot - The elements to observe for size changes.
  *
- * @slot - The default slot where the elements to observe are placed.
- *
- * @event resize-observer:resize - Dispatched when the observed elements are resized.
- *
- * @method defineCustomElement - Static method. Defines the custom element with the given name.
+ * @event resize-observer-change - Dispatched when the ResizeObserver reports resize observations.
  */
-class ResizeObserverElement extends HTMLElement {
-  /** @type {Nullable<HTMLSlotElement>} */
+export class ResizeObserverElement extends HTMLElement {
+  /** @type {HTMLSlotElement | null} */
   #slotEl = null;
 
-  /** @type {Nullable<ResizeObserver>} */
+  /** @type {ResizeObserver | null} */
   #resizeObserver = null;
-
-  /** @type {Element[]} */
-  #observedElements = [];
 
   constructor() {
     super();
 
-    if (!this.shadowRoot) {
-      const shadowRoot = this.attachShadow({ mode: 'open' });
+    let shadowRoot = this.shadowRoot;
+
+    if (!shadowRoot) {
+      shadowRoot = this.attachShadow({ mode: 'open' });
       shadowRoot.appendChild(template.content.cloneNode(true));
     }
 
-    this.#slotEl = this.shadowRoot?.querySelector('slot') ?? null;
+    this.#slotEl = shadowRoot.querySelector('slot');
   }
 
   static get observedAttributes() {
-    return ['disabled'];
+    return ['paused'];
   }
 
   /**
    * Lifecycle method that is called when attributes are changed, added, removed, or replaced.
    *
    * @param {string} name - The name of the attribute.
-   * @param {string} oldValue - The old value of the attribute.
-   * @param {string} newValue - The new value of the attribute.
+   * @param {string | null} oldValue - The old value of the attribute.
+   * @param {string | null} newValue - The new value of the attribute.
    */
   attributeChangedCallback(name, oldValue, newValue) {
-    if (name === 'disabled' && oldValue !== newValue) {
-      this.disabled ? this.#stopObserver() : this.#startObserver();
+    if (name === 'paused' && (oldValue === null) !== (newValue === null)) {
+      this.paused ? this.#stopObserver() : this.#startObserver();
     }
+  }
+
+  /**
+   * Pauses observation when enabled.
+   * Removing the attribute or setting the property to false resumes observation.
+   *
+   * @type {boolean}
+   * @attribute paused
+   * @reflect
+   * @default false
+   */
+  get paused() {
+    return this.hasAttribute('paused');
+  }
+
+  set paused(value) {
+    this.toggleAttribute('paused', !!value);
   }
 
   /**
    * Lifecycle method that is called when the element is added to the DOM.
    */
   connectedCallback() {
-    this.#upgradeProperty('disabled');
+    if (!this.isConnected) {
+      return;
+    }
 
-    if ('ResizeObserver' in window) {
-      this.#resizeObserver = new ResizeObserver(entries => {
-        this.dispatchEvent(
-          new CustomEvent('resize-observer:resize', {
-            bubbles: true,
-            composed: true,
-            detail: { entries }
-          })
-        );
-      });
+    this.#upgradeProperty('paused');
 
-      if (!this.disabled) {
+    if (typeof ResizeObserver === 'function') {
+      this.#resizeObserver = new ResizeObserver(this.#handleResize);
+
+      if (!this.paused) {
         this.#startObserver();
       }
 
@@ -99,69 +105,92 @@ class ResizeObserverElement extends HTMLElement {
    */
   disconnectedCallback() {
     this.#stopObserver();
+    this.#resizeObserver = null;
     this.#slotEl?.removeEventListener('slotchange', this.#handleSlotChange);
   }
 
   /**
-   * @type {boolean} - Whether the resize observer is disabled.
-   * @default false
-   * @attribute disabled - Reflects the disabled property.
+   * Lifecycle method that is called when the element is moved to a different
+   * place in the DOM via `Element.moveBefore()`.
+   *
+   * Preserves the active ResizeObserver during state-preserving moves.
    */
-  get disabled() {
-    return this.hasAttribute('disabled');
-  }
-
-  set disabled(value) {
-    this.toggleAttribute('disabled', !!value);
-  }
+  connectedMoveCallback() {}
 
   /**
-   * Starts observing the elements in the slot.
+   * Observes all elements currently assigned to the default slot,
+   * replacing any previously observed elements.
    */
   #startObserver() {
-    if (!this.#slotEl || !this.#resizeObserver) {
+    if (!this.#resizeObserver || !this.#slotEl) {
       return;
     }
 
-    this.#observedElements.forEach(el => this.#resizeObserver?.unobserve(el));
-    this.#observedElements = [];
+    this.#resizeObserver.disconnect();
 
-    this.#slotEl.assignedElements().forEach(el => {
-      this.#resizeObserver?.observe(el);
-      this.#observedElements.push(el);
-    });
+    for (const el of this.#slotEl.assignedElements()) {
+      this.#resizeObserver.observe(el);
+    }
   }
 
   /**
-   * Stops observing the elements in the slot.
+   * Stops observing all currently observed elements.
    */
   #stopObserver() {
     this.#resizeObserver?.disconnect();
   }
 
   /**
-   * Handles slot change event.
+   * Updates the observed elements when the slot assignment changes,
+   * unless observation is paused.
    */
   #handleSlotChange = () => {
-    if (!this.disabled) {
+    if (!this.paused) {
       this.#startObserver();
     }
   };
 
   /**
-   * This is to safe guard against cases where, for instance, a framework may have added the element to the page and set a
-   * value on one of its properties, but lazy loaded its definition. Without this guard, the upgraded element would miss that
-   * property and the instance property would prevent the class property setter from ever being called.
+   * Dispatches a custom event with the reported resize entries.
    *
-   * https://developers.google.com/web/fundamentals/web-components/best-practices#lazy-properties
+   * @param {ResizeObserverEntry[]} entries - The reported resize entries.
+   */
+  #handleResize = entries => {
+    this.#emit('resize-observer-change', { entries });
+  };
+
+  /**
+   * Dispatches an event, using CustomEvent when detail is provided.
    *
-   * @param {'disabled'} prop - The property name to upgrade.
+   * @template T
+   * @param {string} type - The event type.
+   * @param {T} [detail] - Optional event detail.
+   * @param {{ cancelable?: boolean }} [options] - Event options.
+   * @returns {boolean} Whether the event was not canceled.
+   */
+  #emit(type, detail, { cancelable = false } = {}) {
+    const options = { bubbles: true, composed: true, cancelable };
+    const event = detail === undefined ? new Event(type, options) : new CustomEvent(type, { ...options, detail });
+    return this.dispatchEvent(event);
+  }
+
+  /**
+   * Re-applies a property value that may have been set on the element
+   * instance before the custom element was defined.
+   *
+   * This handles cases where a framework sets a property on the element
+   * before its definition is loaded. Without this step, the own property
+   * on the instance would shadow the class setter and prevent it from
+   * running after upgrade.
+   *
+   * @see https://web.dev/articles/custom-elements-best-practices#make_properties_lazy
+   *
+   * @param {'paused'} prop - The property name to upgrade.
    */
   #upgradeProperty(prop) {
-    /** @type {any} */
-    const instance = this;
+    const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
 
-    if (Object.prototype.hasOwnProperty.call(instance, prop)) {
+    if (Object.hasOwn(instance, prop)) {
       const value = instance[prop];
       delete instance[prop];
       instance[prop] = value;
@@ -169,19 +198,21 @@ class ResizeObserverElement extends HTMLElement {
   }
 
   /**
-   * Defines a custom element with the given name.
-   * The name must contain a dash (-).
+   * Registers the custom element in the specified registry, unless already defined.
    *
-   * @param {string} [elementName='resize-observer'] - The name of the custom element.
-   * @example
-   *
-   * ResizeObserverElement.defineCustomElement('my-resize-observer');
+   * @param {{ prefix?: string, registry?: CustomElementRegistry }} [options] - Registration options.
    */
-  static defineCustomElement(elementName = 'resize-observer') {
-    if (typeof window !== 'undefined' && !window.customElements.get(elementName)) {
-      window.customElements.define(elementName, ResizeObserverElement);
+  static define(options = {}) {
+    const { prefix = '', registry = globalThis.customElements } = options;
+
+    if (!registry) {
+      return;
+    }
+
+    const tagName = prefix ? `${prefix}-resize-observer` : 'resize-observer';
+
+    if (!registry.get(tagName)) {
+      registry.define(tagName, this);
     }
   }
 }
-
-export { ResizeObserverElement };
