@@ -33,7 +33,7 @@ function updateSize() {
 }
 
 function handleResize(evt) {
-  console.log('resize-observer-change ->', evt.detail);
+  console.log('resize-observer-change', evt.detail.entries);
 
   const { width, height } = evt.detail.entries[0].contentRect;
 
