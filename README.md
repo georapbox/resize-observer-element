@@ -2,8 +2,8 @@
 [![npm license](https://img.shields.io/npm/l/@georapbox/resize-observer-element.svg)](https://www.npmjs.com/package/@georapbox/resize-observer-element)
 
 [demo]: https://georapbox.github.io/resize-observer-element/
-[license]: https://github.com/georapbox/resize-observer-element/blob/main/LICENSE
-[changelog]: https://github.com/georapbox/resize-observer-element/blob/main/CHANGELOG.md
+[license]: ./LICENSE
+[changelog]: ./CHANGELOG.md
 
 # &lt;resize-observer&gt;
 
@@ -13,20 +13,15 @@ A custom element that offers a declarative interface to the [ResizeObserver API]
 
 ## Installation
 
-Install the package using npm:
-
 ```sh
 npm install @georapbox/resize-observer-element
 ```
 
 ## Registration
 
-By default, the package exports the element class without registering it.
-This lets the application decide when the custom element is defined.
+The package exports the element class without registering it by default.
 
 ### Manual registration
-
-Import the `ResizeObserverElement` class and call its static `define()` method:
 
 ```js
 import { ResizeObserverElement } from '@georapbox/resize-observer-element';
@@ -34,65 +29,31 @@ import { ResizeObserverElement } from '@georapbox/resize-observer-element';
 ResizeObserverElement.define();
 ```
 
-This registers `<resize-observer>` in the global `customElements` registry.
+The element is registered only if its tag name is not already defined in the specified registry.
 
-You only need to call `ResizeObserverElement.define()` once. Subsequent calls are ignored if the tag name is already registered.
+#### Registration options
+
+The static `define()` method accepts an optional configuration object:
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `prefix` | string | `""` | Prefix to prepend to the default tag name. |
+| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the element. |
+
+Alternatively, to register the element with a custom tag name prefix:
+
+```js
+ResizeObserverElement.define({ prefix: 'my' });
+// Registers <my-resize-observer>
+```
 
 ### Automatic registration
 
-If you don't need control over registration, import the convenience entry point:
+Import the `/define` entry point to automatically register the element with its default tag name.
 
 ```js
 import '@georapbox/resize-observer-element/define';
 ```
-
-This automatically registers `<resize-observer>` with its default name.
-
-You can also import the `ResizeObserverElement` class from this entry point:
-
-```js
-import { ResizeObserverElement } from '@georapbox/resize-observer-element/define';
-```
-
-There is no need to call `ResizeObserverElement.define()` when using this entry point.
-
-### Custom element names
-
-You can provide a `prefix` to register the element under a different name:
-
-```js
-import { ResizeObserverElement } from '@georapbox/resize-observer-element';
-
-ResizeObserverElement.define({ prefix: 'my' });
-```
-
-This registers `<my-resize-observer>` instead of `<resize-observer>`.
-
-You must use the prefixed name in your HTML:
-
-```html
-<my-resize-observer></my-resize-observer>
-```
-
-> [!NOTE]
-> A custom element constructor can only be registered under one name within the same registry. Choose either the default name or a custom prefix for a given registry.
-
-### Custom element registry
-
-You can specify a custom element registry using the `registry` option:
-
-```js
-import { ResizeObserverElement } from '@georapbox/resize-observer-element';
-
-const registry = new CustomElementRegistry();
-
-ResizeObserverElement.define({ registry });
-```
-
-By default, the global `customElements` registry is used. You can also provide a [scoped custom element registry](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#scoped_custom_element_registries) to register the elements within a specific scope.
-
-> [!NOTE]
-> Scoped registries must be associated with a DOM scope before their registered elements can be used. Check browser compatibility if you need to support older browsers.
 
 ## Usage
 
@@ -168,7 +129,13 @@ npm run lint
 
 ### Testing
 
-Run the tests by running any of the following commands.
+The tests use Playwright to run in real browsers. Install the required browser binaries if they are not already installed:
+
+```sh
+npx playwright install
+```
+
+Run the tests using any of the following commands:
 
 ```sh
 npm test
